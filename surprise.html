@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy 21st Birthday, Dablu 🌸</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-color: #1a0825;
+            --primary-color: #e8609a;
+            --secondary-color: #c9b8e8;
+            --accent-glow: rgba(232, 96, 154, 0.55);
+            --gold: #f5d98b;
+            --card-bg: rgba(255, 220, 240, 0.09);
+            --card-border: rgba(255, 200, 230, 0.22);
+            --text-light: #fce7f3;
+            --text-medium: #e8d5f0;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Lato', sans-serif;
+            font-weight: 300;
+            background-color: var(--bg-color);
+            color: var(--text-light);
+            overflow: hidden;
+            touch-action: manipulation;
+        }
+
+        /* ── Aurora BG ── */
+        #aurora-background {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 0; opacity: 0.75;
+            background:
+                radial-gradient(at 15% 15%, hsla(330, 80%, 65%, .55) 0px, transparent 55%),
+                radial-gradient(at 85% 20%, hsla(270, 70%, 60%, .45) 0px, transparent 55%),
+                radial-gradient(at 20% 85%, hsla(350, 85%, 70%, .45) 0px, transparent 55%),
+                radial-gradient(at 80% 80%, hsla(290, 65%, 55%, .5) 0px, transparent 55%),
+                radial-gradient(at 50% 50%, hsla(45, 80%, 70%, .15) 0px, transparent 60%);
+            animation: aurora-flow 28s infinite linear alternate;
+            background-size: 200% 200%;
+        }
+        @keyframes aurora-flow {
+            0%   { background-position: 0% 0%; }
+            100% { background-position: 100% 100%; }
+        }
+
+        /* ── Layout ── */
+        #app {
+            display: grid;
+            place-items: center;
+            height: 100vh;
+            padding: 1rem;
+            position: relative;
+            z-index: 2;
+        }
+        #step-container {
+            width: 100%;
+            height: 100%;
+            max-width: 820px;
+            max-height: 640px;
+            position: relative;
+        }
+
+        /* ── Steps ── */
+        .step {
+            position: absolute;
+            top: 50%; left: 50%;
+            width: 100%;
+            background: var(--card-bg);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border: 1px solid var(--card-border);
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0.95);
+            transition: opacity 0.7s ease-out, transform 0.7s ease-out;
+            pointer-events: none;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.45), 0 0 70px rgba(232,96,154,0.18);
+            border-radius: 2rem;
+            padding: 2.5rem;
+        }
+        @media (max-width: 640px) { .step { padding: 1.5rem 1.2rem; } }
+
+        .step.active {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+            pointer-events: all;
+        }
+        .step .anim-child {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        /* ── Button ── */
+        .btn {
+            font-family: 'Lato', sans-serif;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            background-image: linear-gradient(90deg, #c9b8e8, #e8609a, #f5d98b);
+            position: relative;
+            overflow: hidden;
+            border-radius: 9999px;
+            padding: 0.9rem 2.8rem;
+            box-shadow: 0 0 28px var(--accent-glow);
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            cursor: pointer;
+            border: none;
+            color: #fff;
+        }
+        .btn:hover {
+            transform: translateY(-6px) scale(1.05);
+            box-shadow: 0 0 55px var(--accent-glow), 0 0 90px rgba(245,217,139,0.25);
+        }
+        .btn::before {
+            content: '';
+            position: absolute; top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent);
+            transition: left 0.7s ease;
+        }
+        .btn:hover::before { left: 100%; }
+        .btn:active { transform: translateY(-3px) scale(1.02); }
+
+        /* ── Typography ── */
+        .text-gradient {
+            font-family: 'Playfair Display', serif;
+            background: linear-gradient(110deg, #ffc2e2, #e8609a, #c9b8e8, #f5d98b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.2;
+        }
+        .script {
+            font-family: 'Dancing Script', cursive;
+        }
+
+        /* ── Animations ── */
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1);    filter: drop-shadow(0 0 18px var(--accent-glow)); }
+            50%       { transform: scale(1.22); filter: drop-shadow(0 0 48px var(--accent-glow)); }
+        }
+        .heart-beat { animation: heartbeat 1.9s ease-in-out infinite; }
+
+        @keyframes float-name {
+            0%, 100% { transform: translateY(0px); }
+            50%       { transform: translateY(-8px); }
+        }
+        .float-name { animation: float-name 3s ease-in-out infinite; }
+
+        @keyframes glow-pulse {
+            0%, 100% { text-shadow: 0 0 20px rgba(232,96,154,0.6), 0 0 40px rgba(201,184,232,0.4); }
+            50%       { text-shadow: 0 0 40px rgba(232,96,154,0.9), 0 0 70px rgba(245,217,139,0.5); }
+        }
+
+        /* ── Step 1 – Welcome ── */
+        .dablu-name {
+            font-family: 'Dancing Script', cursive;
+            font-size: clamp(3.5rem, 10vw, 6.5rem);
+            background: linear-gradient(135deg, #ffc2e2, #e8609a, #c9b8e8, #f5d98b, #ffc2e2);
+            background-size: 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: shimmer-name 4s linear infinite, float-name 3.5s ease-in-out infinite;
+        }
+        @keyframes shimmer-name {
+            0%   { background-position: 0%; }
+            100% { background-position: 300%; }
+        }
+
+        /* ── Step 3 – Feelings bento ── */
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(2, auto);
+            gap: 1.2rem;
+        }
+        .bento-item {
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(255,200,230,0.15);
+            border-radius: 1.25rem;
+            padding: 1.2rem;
+            transition: all 0.45s ease-out;
+            box-shadow: 0 8px 22px rgba(0,0,0,0.3);
+        }
+        .bento-item:hover {
+            transform: translateY(-10px);
+            background: rgba(255,255,255,0.13);
+            border-color: rgba(255,200,230,0.32);
+            box-shadow: 0 18px 38px rgba(0,0,0,0.4), 0 0 35px var(--accent-glow);
+        }
+        .bento-item-1 { grid-column: span 2; }
+        .bento-item-3 { grid-column: span 2; }
+        @media (max-width: 640px) {
+            .bento-grid { grid-template-columns: 1fr; }
+            .bento-item-1, .bento-item-3 { grid-column: span 1; }
+        }
+
+        /* ── Step 4 – Polaroid ── */
+        #polaroid { perspective: 1200px; }
+        #polaroid-inner {
+            background: linear-gradient(135deg, #fff5fb, #ffe8f4);
+            padding: 1.3rem;
+            padding-bottom: 1rem;
+            border-radius: 1rem;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.4), 0 0 28px rgba(232,96,154,0.18);
+            transform: rotateY(-10deg) rotateX(7deg) scale(0.97);
+            transition: transform 0.65s cubic-bezier(0.25,0.8,0.25,1), box-shadow 0.65s ease;
+        }
+        #polaroid:hover #polaroid-inner {
+            transform: rotateY(0) rotateX(0) scale(1.03);
+            box-shadow: 0 25px 60px rgba(0,0,0,0.5), 0 0 50px var(--accent-glow);
+        }
+
+        /* ── Progress bar ── */
+        #progress-bar {
+            background-image: linear-gradient(90deg, #c9b8e8, #e8609a, #f5d98b);
+            transition: width 0.6s ease-out;
+        }
+
+        /* ── Step 5 – Final wish ── */
+        .final-wish-text {
+            opacity: 0;
+            transform: translateY(28px);
+            font-family: 'Dancing Script', cursive;
+            font-size: clamp(2rem, 6vw, 3rem);
+            background: linear-gradient(110deg, #ffc2e2, #f5d98b, #c9b8e8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: glow-pulse 2.5s ease-in-out infinite;
+        }
+
+        /* ── Scrollable overflow guard ── */
+        .step-inner { max-height: calc(100vh - 100px); overflow-y: auto; }
+        .step-inner::-webkit-scrollbar { width: 4px; }
+        .step-inner::-webkit-scrollbar-thumb { background: rgba(232,96,154,0.35); border-radius: 4px; }
+    </style>
+</head>
+
+<body>
+    <div id="aurora-background"></div>
+    <div id="canvas-container" style="position:fixed;top:0;left:0;z-index:1;pointer-events:none;"></div>
+
+    <div id="app">
+        <!-- Progress bar -->
+        <div class="fixed top-4 left-1/2 -translate-x-1/2 w-4/5 max-w-sm h-1.5 bg-white/10 rounded-full z-20 backdrop-blur-sm">
+            <div id="progress-bar" class="h-full w-0 rounded-full"></div>
+        </div>
+
+        <main id="step-container">
+
+            <!-- ══ STEP 1 – OPENING ══ -->
+            <div id="step1" class="step">
+                <div class="step-inner text-center flex flex-col items-center gap-4 py-2">
+                    <div class="anim-child text-6xl heart-beat">🌸</div>
+
+                    <div class="anim-child dablu-name">Dablu</div>
+
+                    <p class="anim-child script text-2xl" style="color:#c9b8e8;">Maria 💞💞</p>
+
+                    <p class="anim-child text-base md:text-lg leading-relaxed max-w-md" style="color:#e8d5f0;">
+                        Something very special is waiting for you inside.<br>
+                        This was made with a heart full of feelings — just for <em>you</em>.
+                    </p>
+
+                    <button id="start-btn" class="anim-child btn mt-2">
+                        ✨ Open My Heart
+                    </button>
+                </div>
+            </div>
+
+            <!-- ══ STEP 2 – THE FEELING ══ -->
+            <div id="step2" class="step">
+                <div class="step-inner text-center flex flex-col items-center gap-5 py-2">
+                    <div class="anim-child text-5xl">💫</div>
+
+                    <h2 class="anim-child text-gradient text-3xl md:text-4xl font-bold leading-snug">
+                        Before Any Wish Is Said…
+                    </h2>
+
+                    <div class="anim-child max-w-lg text-base md:text-lg leading-loose" style="color:#e8d5f0;">
+                        <p class="mb-3">
+                            Hey, <span class="script text-xl" style="color:#e8609a;">Dablu</span> —
+                            I don't just want to say "Happy Birthday" like everyone else today. I hope this one stays 
+                            <em>with you</em> a little longer than the rest.
+                        </p>
+                        <p class="mb-3">
+                                On <strong style="color:#f5d98b;">21 June</strong>, the  world 
+                           recceived another person. But somewhere along the way, that person became someone 
+                            impossible to forget.
+                        </p>
+                        <p>
+                            That is not nothing. That is <em>everything</em>.
+                        </p>
+                    </div>
+
+                    <button id="next-btn-2" class="anim-child btn">
+                        There's More… →
+                    </button>
+                </div>
+            </div>
+
+            <!-- ══ STEP 3 – REASONS ══ -->
+            <div id="step3" class="step max-w-4xl">
+                <div class="step-inner flex flex-col items-center gap-5 py-1">
+                    <h2 class="anim-child text-gradient text-2xl md:text-3xl font-bold text-center">
+                        What Makes You, <span class="script">You</span>
+                    </h2>
+
+                    <div class="bento-grid w-full">
+                        <div class="anim-child bento-item bento-item-1">
+                            <h3 class="text-lg font-bold mb-1" style="color:#f5d98b;">🌸 The Only You</h3>
+                            <p class="text-sm leading-relaxed" style="color:#e8d5f0;">
+                               The world is filled with countless faces, voices, and stories, yet somehow there is only one you.
+                                And that's what makes your presence so rare, so special, and so impossible to forget.
+
+                            </p>
+                        </div>
+                        <div class="anim-child bento-item">
+                            <h3 class="text-lg font-bold mb-1" style="color:#c9b8e8;">💜 No Hidden Words</h3>
+                            <p class="text-sm leading-relaxed" style="color:#e8d5f0;">
+                               One of the rarest things about you is your honesty. You don't lock your feelings away or hide behind a mask. 
+                               What you feel is what you express, and that's one of the reasons people feel so comfortable around you.
+
+                            </p>
+                        </div>
+                        <div class="anim-child bento-item bento-item-3">
+                            <h3 class="text-lg font-bold mb-1" style="color:#e8609a;">✨ Your Smile</h3>
+                            <p class="text-sm leading-relaxed" style="color:#e8d5f0;">
+                                Whoever gets to hear your real Smile — the unfiltered, uninhibited one — is holding
+                                something precious. It is the most honest, the Brightest Smile.
+                            </p>
+                        </div>
+                    </div>
+
+                    <button id="next-btn-3" class="anim-child btn">
+                        One More Thing… →
+                    </button>
+                </div>
+            </div>
+
+            <!-- ══ STEP 4 – THE MEMORY ══ -->
+            <div id="step4" class="step max-w-lg">
+                <div class="step-inner text-center flex flex-col items-center gap-5 py-2">
+                    <h2 class="anim-child text-gradient text-3xl md:text-4xl font-bold">
+                        More Than You Know 
+                    </h2>
+
+                    <div id="polaroid" class="anim-child w-64 mx-auto">
+                        <div id="polaroid-inner">
+                            <div class="w-full h-48 rounded-md flex items-center justify-center text-6xl"
+                                 style="background: linear-gradient(135deg, #fde8ee, #ede3f8, #fde8ee);">
+                                🎂✨🌸
+                            </div>
+                            <p class="text-center font-bold mt-3 text-lg italic" style="color:#7a1a4a;">
+                                "Dablu  🎀"
+                            </p>
+                        </div>
+                    </div>
+
+                    <p class="anim-child text-base md:text-lg leading-loose max-w-md" style="color:#e8d5f0;">
+                        You matter more than  <em>you</em> realize. You've occupied my thoughts more than you know —
+                        You're more special than you think. Your way of saying —
+                       <strong style="color:#f5d98b;"> kyun </strong>
+                        is so cute, Dablu 🎀.
+                    </p>
+
+                    <button id="next-btn-4" class="anim-child btn">
+                        The Final Wish →
+                    </button>
+                </div>
+            </div>
+
+            <!-- ══ STEP 5 – THE BIRTHDAY WISH ══ -->
+            <div id="step5" class="step max-w-lg">
+                <div class="step-inner text-center flex flex-col items-center gap-4 py-2">
+                    <div class="anim-child text-5xl">🎂</div>
+
+                    <h2 class="anim-child text-gradient text-3xl md:text-4xl font-bold">
+                        From the Bottom of My Heart
+                    </h2>
+
+                    <p class="anim-child text-base md:text-lg leading-loose max-w-md" style="color:#e8d5f0;">
+                        Maria — my <span class="script text-xl" style="color:#e8609a;">Dablu</span> —
+                        My prayer for you is that you always stay happy, always keep smiling,
+                         and never lose the beautiful light you carry inside.
+                        May every sadness stay away from you, every difficulty become easy, and may your life always be filled
+                       with peace, happiness, and countless reasons to smile.
+                    </p>
+
+                    <p class="anim-child text-sm italic max-w-sm" style="color:#c9b8e8;">
+                        You deserve all of it. Every single bit. 🌷
+                    </p>
+
+                    <!-- Final animated wish -->
+                    <div class="h-20 flex items-center justify-center">
+                        <p id="final-wish" class="final-wish-text font-bold">
+                            Happy 21st Birthday, MARIA G! 🎉🌸
+                        </p>
+                    </div>
+
+                    <button id="confetti-btn" class="anim-child btn">
+                        🎊 Celebrate!
+                    </button>
+
+                    <footer class="anim-child text-xs mt-1" style="color:#8a6a7a;">
+                        Made with endless love — just for Maria 💕
+                    </footer>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+
+        /* ══════════════════════════════════
+           THREE.JS – Floating hearts & stars
+        ══════════════════════════════════ */
+        let scene, camera, renderer, floaters = [];
+        const canvasContainer = document.getElementById('canvas-container');
+
+        function initThreeJS() {
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 30;
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            canvasContainer.appendChild(renderer.domElement);
+
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+            scene.add(ambientLight);
+            const dirLight = new THREE.DirectionalLight(0xffffff, 1.6);
+            dirLight.position.set(5, 10, 7);
+            scene.add(dirLight);
+
+            // Heart shape
+            const heartShape = new THREE.Shape();
+            heartShape.moveTo(25, 25);
+            heartShape.bezierCurveTo(25, 25, 20, 0, 0, 0);
+            heartShape.bezierCurveTo(-30, 0, -30, 35, -30, 35);
+            heartShape.bezierCurveTo(-30, 55, -10, 77, 25, 95);
+            heartShape.bezierCurveTo(60, 77, 80, 55, 80, 35);
+            heartShape.bezierCurveTo(80, 35, 80, 0, 50, 0);
+            heartShape.bezierCurveTo(35, 0, 25, 25, 25, 25);
+
+            const extrudeSettings = { depth: 8, bevelEnabled: true, bevelSegments: 2, steps: 2, bevelSize: 1, bevelThickness: 1 };
+            const heartGeo = new THREE.ExtrudeGeometry(heartShape, extrudeSettings);
+
+            // Pastel rose + lavender + gold palette
+            const colors = [0xe8609a, 0xc9b8e8, 0xf5d98b, 0xffc2e2, 0xd06eff, 0xff8ab6, 0xf0c4e0];
+
+            for (let i = 0; i < 32; i++) {
+                const mat = new THREE.MeshPhongMaterial({
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    emissive: 0x100010,
+                    shininess: 130,
+                    specular: 0xffffff,
+                    transparent: true,
+                    opacity: 0.82
+                });
+                const heart = new THREE.Mesh(heartGeo, mat);
+                const s = (Math.random() * 0.055) + 0.028;
+                heart.scale.set(s, s, s);
+                heart.position.set(
+                    (Math.random() - 0.5) * 85,
+                    (Math.random() - 0.5) * 85,
+                    (Math.random() - 0.5) * 32
+                );
+                heart.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI);
+                heart.userData = {
+                    originalY: heart.position.y,
+                    rx: (Math.random() - 0.5) * 0.018,
+                    ry: (Math.random() - 0.5) * 0.018,
+                    floatDist: Math.random() * 3 + 1.2,
+                    phase: Math.random() * Math.PI * 2
+                };
+                floaters.push(heart);
+                scene.add(heart);
+
+                gsap.from(heart.scale, { x: 0, y: 0, z: 0, duration: 2.2, ease: 'back.out(2)', delay: Math.random() * 1.5 });
+                gsap.from(heart.position, { y: heart.position.y - 35, duration: 2.6, ease: 'power3.out', delay: Math.random() * 1 });
+            }
+
+            animate();
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const t = Date.now() * 0.00065;
+            floaters.forEach(h => {
+                h.rotation.x += h.userData.rx;
+                h.rotation.y += h.userData.ry;
+                h.position.y = h.userData.originalY + Math.sin(t + h.userData.phase) * h.userData.floatDist;
+            });
+            renderer.render(scene, camera);
+        }
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        /* ══════════════════════════════════
+           STEP NAVIGATION
+        ══════════════════════════════════ */
+        const totalSteps = 5;
+        let currentStep = 1;
+        const progressBar = document.getElementById('progress-bar');
+        const steps = document.querySelectorAll('.step');
+
+        function updateProgress() {
+            const pct = ((currentStep - 1) / (totalSteps - 1)) * 100;
+            gsap.to(progressBar, { width: `${pct}%`, duration: 0.7, ease: 'power3.out' });
+        }
+
+        function showStep(n) {
+            steps.forEach(s => s.classList.remove('active'));
+            const next = document.getElementById(`step${n}`);
+            if (!next) return;
+            next.classList.add('active');
+            gsap.fromTo(
+                next.querySelectorAll('.anim-child'),
+                { opacity: 0, y: 40, scale: 0.95 },
+                { opacity: 1, y: 0, scale: 1, duration: 0.95, ease: 'power3.out', stagger: 0.18, delay: 0.45 }
+            );
+            updateProgress();
+        }
+
+        function nav(btnId) {
+            document.getElementById(btnId).addEventListener('click', () => { currentStep++; showStep(currentStep); });
+        }
+        nav('start-btn');
+        nav('next-btn-2');
+        nav('next-btn-3');
+        nav('next-btn-4');
+
+        /* ══════════════════════════════════
+           CONFETTI FINALE
+        ══════════════════════════════════ */
+        document.getElementById('confetti-btn').addEventListener('click', () => {
+            const btn = document.getElementById('confetti-btn');
+            btn.style.pointerEvents = 'none';
+            gsap.to(btn, { opacity: 0, duration: 0.5 });
+
+            // Animate the final wish text in
+            gsap.to('#final-wish', { opacity: 1, y: 0, duration: 1.6, ease: 'elastic.out(1, 0.55)', delay: 0.3 });
+
+            // Confetti burst
+            const dur = 7000;
+            const end = Date.now() + dur;
+            const colors = ['#e8609a', '#c9b8e8', '#f5d98b', '#ffc2e2', '#ffffff', '#d06eff'];
+
+            const interval = setInterval(() => {
+                if (Date.now() > end) return clearInterval(interval);
+                const tLeft = end - Date.now();
+                const count = 55 * (tLeft / dur);
+                confetti({ particleCount: count, startVelocity: 32, spread: 360, origin: { x: Math.random() * 0.4 + 0.1, y: Math.random() - 0.2 }, colors, ticks: 65, zIndex: 100 });
+                confetti({ particleCount: count, startVelocity: 32, spread: 360, origin: { x: Math.random() * 0.4 + 0.5, y: Math.random() - 0.2 }, colors, ticks: 65, zIndex: 100 });
+            }, 180);
+
+            // Emoji burst
+            setTimeout(() => {
+                confetti({ particleCount: 30, origin: { y: 0.65 }, emojis: ['🌸','💕','✨','🎀','⭐','🎉','💜'], scalar: 3.5, zIndex: 100 });
+            }, 500);
+
+            // Scatter hearts
+            floaters.forEach(h => {
+                gsap.to(h.position, { x: (Math.random()-0.5)*110, y: h.position.y + 90 + Math.random()*25, z: (Math.random()-0.5)*50, duration: 6, ease: 'power4.out' });
+                gsap.to(h.rotation, { x: Math.random()*Math.PI*8, y: Math.random()*Math.PI*8, z: Math.random()*Math.PI*8, duration: 7, ease: 'power4.out' });
+                gsap.to(h.material, { opacity: 0, duration: 5, delay: 0.8, ease: 'power3.in' });
+            });
+        });
+
+        /* ── Init ── */
+        initThreeJS();
+        updateProgress();
+        showStep(1);
+    });
+    </script>
+</body>
+</html>
